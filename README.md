@@ -23,7 +23,7 @@ Exactly these keys; empty fields are omitted, never placeholders. No free-text f
 | next_test | single line | free text |
 | tags | list, 1-3 | controlled vocabulary only |
 
-Sorting: records sort by `id`; the index also groups by `map_position` and `anchor_relation`.
+Sorting: records sort by `id`; the index also groups by `map_position` and `anchor_relation`. The Markdown table preserves the six index columns in order; tags are comma-separated, and literal backslashes and pipes are escaped in table cells.
 
 ## Controlled tag vocabulary
 
