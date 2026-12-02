@@ -20,7 +20,7 @@ const ENUMS = {
 const TABLE_HEADER = '| id | title | map_position | anchor_relation | feasibility | tags |';
 
 function escapeMarkdownCell(value) {
-  return String(value ?? '').replaceAll('\\\\', '\\\\\\\\').replaceAll('|', '\\\\|');
+  return String(value ?? '').replaceAll('\\', '\\\\').replaceAll('|', '\\|');
 }
 
 function parseMarkdownRow(line) {
@@ -34,7 +34,7 @@ function parseMarkdownRow(line) {
     if (escaped) {
       cell += character;
       escaped = false;
-    } else if (character === '\\\\') {
+    } else if (character === '\\') {
       escaped = true;
     } else if (character === '|') {
       cells.push(cell.trim());
@@ -43,11 +43,10 @@ function parseMarkdownRow(line) {
       cell += character;
     }
   }
-  if (escaped) cell += '\\\\';
+  if (escaped) cell += '\\';
   cells.push(cell.trim());
   return cells;
 }
-
 function isPlainObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
