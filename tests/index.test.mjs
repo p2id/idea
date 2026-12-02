@@ -104,3 +104,26 @@ test('rejects unsorted IDs and mismatched YAML files', () => {
   assert.ok(errors.includes('records must be sorted by id'));
   assert.ok(errors.includes('records/*.yaml filenames must match the IDs in index.json'));
 });
+
+
+test('rejects Markdown table content that differs from the JSON record', () => {
+  const staleMarkdown = oneRecordMarkdown.replace('Example idea', 'Outdated title');
+  const errors = validateIndex({
+    index: { count: 1, records: [record] },
+    markdown: staleMarkdown,
+    recordFiles: ['r-000000000001.yaml'],
+  });
+  assert.ok(errors.includes('index.md table row 1 must match the corresponding index.json record'));
+});
+
+test('accepts escaped pipes and comma-separated tags in Markdown cells', () => {
+  const recordWithMarkdownCharacters = { ...record, title: 'Example | idea', tags: ['devtools', 'api'] };
+  const markdown = oneRecordMarkdown
+    .replace('Example idea', 'Example \\| idea')
+    .replace('devtools |', 'devtools, api |');
+  assert.deepEqual(validateIndex({
+    index: { count: 1, records: [recordWithMarkdownCharacters] },
+    markdown,
+    recordFiles: ['r-000000000001.yaml'],
+  }), []);
+});
