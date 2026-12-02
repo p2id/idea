@@ -19,10 +19,6 @@ const ENUMS = {
 };
 const TABLE_HEADER = '| id | title | map_position | anchor_relation | feasibility | tags |';
 
-function escapeMarkdownCell(value) {
-  return String(value ?? '').replaceAll('\\', '\\\\').replaceAll('|', '\\|');
-}
-
 function parseMarkdownRow(line) {
   if (!line.startsWith('|') || !line.endsWith('|')) return null;
 
@@ -182,7 +178,7 @@ export function validateIndex({ index, markdown, recordFiles = [] }) {
               record.anchor_relation,
               record.feasibility,
               Array.isArray(record.tags) ? record.tags.join(', ') : record.tags,
-            ].map(escapeMarkdownCell)
+            ]
           : null;
         if (!cells || cells.length !== 6 || !expected || expected.some((value, index) => cells[index] !== value)) {
           errors.push(`index.md table row ${position + 1} must match the corresponding index.json record`);
