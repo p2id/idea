@@ -19,6 +19,35 @@ const ENUMS = {
 };
 const TABLE_HEADER = '| id | title | map_position | anchor_relation | feasibility | tags |';
 
+function escapeMarkdownCell(value) {
+  return String(value ?? '').replaceAll('\\\\', '\\\\\\\\').replaceAll('|', '\\\\|');
+}
+
+function parseMarkdownRow(line) {
+  if (!line.startsWith('|') || !line.endsWith('|')) return null;
+
+  const cells = [];
+  let cell = '';
+  let escaped = false;
+  for (let index = 1; index < line.length - 1; index += 1) {
+    const character = line[index];
+    if (escaped) {
+      cell += character;
+      escaped = false;
+    } else if (character === '\\\\') {
+      escaped = true;
+    } else if (character === '|') {
+      cells.push(cell.trim());
+      cell = '';
+    } else {
+      cell += character;
+    }
+  }
+  if (escaped) cell += '\\\\';
+  cells.push(cell.trim());
+  return cells;
+}
+
 function isPlainObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
@@ -137,9 +166,30 @@ export function validateIndex({ index, markdown, recordFiles = [] }) {
   if (headerPosition < 0 || !/^\|[-| :]+\|$/.test(lines[headerPosition + 1] ?? '')) {
     errors.push('index.md is missing the expected record table header or separator');
   } else {
-    let rowCount = 0;
-    for (let i = headerPosition + 2; i < lines.length && lines[i].startsWith('|'); i += 1) rowCount += 1;
-    if (rowCount !== index.records.length) errors.push('index.md table row count must equal index.records.length');
+    const tableRows = [];
+    for (let i = headerPosition + 2; i < lines.length && lines[i].startsWith('|'); i += 1) {
+      tableRows.push(lines[i]);
+    }
+    if (tableRows.length !== index.records.length) {
+      errors.push('index.md table row count must equal index.records.length');
+    } else {
+      index.records.forEach((record, position) => {
+        const cells = parseMarkdownRow(tableRows[position]);
+        const expected = isPlainObject(record)
+          ? [
+              record.id,
+              record.title,
+              record.map_position,
+              record.anchor_relation,
+              record.feasibility,
+              Array.isArray(record.tags) ? record.tags.join(', ') : record.tags,
+            ].map(escapeMarkdownCell)
+          : null;
+        if (!cells || cells.length !== 6 || !expected || expected.some((value, index) => cells[index] !== value)) {
+          errors.push(`index.md table row ${position + 1} must match the corresponding index.json record`);
+        }
+      });
+    }
   }
 
   return errors;
