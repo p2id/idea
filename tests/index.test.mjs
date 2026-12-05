@@ -105,7 +105,6 @@ test('rejects unsorted IDs and mismatched YAML files', () => {
   assert.ok(errors.includes('records/*.yaml filenames must match the IDs in index.json'));
 });
 
-
 test('rejects Markdown table content that differs from the JSON record', () => {
   const staleMarkdown = oneRecordMarkdown.replace('Example idea', 'Outdated title');
   const errors = validateIndex({
@@ -126,4 +125,14 @@ test('accepts escaped pipes and comma-separated tags in Markdown cells', () => {
     markdown,
     recordFiles: ['r-000000000001.yaml'],
   }), []);
+});
+
+test('rejects duplicate record IDs', () => {
+  const duplicate = { ...record, title: 'Duplicate idea' };
+  const errors = validateIndex({
+    index: { count: 2, records: [record, duplicate] },
+    markdown: emptyMarkdown,
+    recordFiles: ['r-000000000001.yaml'],
+  });
+  assert.ok(errors.includes('record IDs must be unique'));
 });
